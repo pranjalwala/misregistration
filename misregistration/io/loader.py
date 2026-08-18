@@ -27,6 +27,11 @@ class ScanMetadata:
         return self.dpi_x / 25.4
 
     @property
+    def px_per_mm_y(self) -> float:
+        """Pixels per millimetre in y direction."""
+        return self.dpi_y / 25.4
+
+    @property
     def mm_per_px(self) -> float:
         return 25.4 / self.dpi_x
 
