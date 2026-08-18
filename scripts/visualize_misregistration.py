@@ -10,6 +10,7 @@ from misregistration.simulation.channel_shift_simulator import simulate_from_png
 # Choose image
 # --------------------------------------------------
 
+# Hardcoded local path, either parametrize it or drop
 IMAGE = r"data\Copy of Copy of kodim20.png"
 
 # --------------------------------------------------
