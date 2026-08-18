@@ -243,11 +243,18 @@ def generate_all_targets(
         from PIL import Image
         base = output_dir / name
         pil = Image.fromarray(img)
+        files = []
         if save_png:
             pil.save(str(base) + ".png")
-            manifest["targets"].append({**meta, "file": name + ".png"})
+            files.append(name + ".png")
         if save_tiff:
             pil.save(str(base) + ".tiff", dpi=(dpi, dpi))
+            files.append(name + ".tiff")
+        if files:
+            entry = {**meta, "file": files[0]}
+            if len(files) > 1:
+                entry["files"] = files
+            manifest["targets"].append(entry)
 
     _save(make_corner_fiducials(dpi=dpi), "corner_fiducials",
           {"type": "corner_fiducials", "channels": "all"})
