@@ -62,12 +62,18 @@ def estimate_centroid(
     """Sub-pixel centroid of a binary or grayscale region.
 
     offset : (x0, y0) top-left corner of the region in the full image.
+
+    Convention (matches calibration_targets + detect_fiducials elsewhere in
+    this codebase): registration marks are DARK on a LIGHT background.
+    The region is therefore inverted unconditionally so ink pixels get high
+    centroid weight. A mean()-based heuristic is unsafe here because tight
+    bounding-box crops of solid marks (squares/bullseyes) are often
+    ink-majority, which flips the old heuristic the wrong way.
     """
     arr = region.astype(np.float64)
     if arr.max() > 1.0:
         arr = arr / 255.0
-    # Invert so ink=1
-    arr = 1.0 - arr if arr.mean() > 0.5 else arr
+    arr = 1.0 - arr  # ink (dark, low value) -> high weight
     total = arr.sum()
     if total < 1e-8:
         h, w = region.shape[:2]

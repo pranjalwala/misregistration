@@ -30,15 +30,21 @@ def main():
     out = Path(args.output_dir)
     save_summary_figure(channel_rms, shifts_out, result.dE_map, out)
 
-    agg = aggregate_replicates(
-        rms_px_list=[result.rms_px.get("C", 0)],
-        rms_mm_list=[result.rms_mm.get("C", float("nan"))],
-        dx_list=[result.shifts_px.get("C", (0,0))[0]],
-        dy_list=[result.shifts_px.get("C", (0,0))[1]],
-        dE_list=[result.dE_image],
-        channel="C", method="simulation",
-    )
-    rows = build_per_channel_table([agg])
+    all_agg = []
+    for ch in ("C", "M", "Y"):
+        if ch not in result.rms_px:
+            continue
+        agg = aggregate_replicates(
+            rms_px_list=[result.rms_px[ch]],
+            rms_mm_list=[result.rms_mm.get(ch, float("nan"))],
+            dx_list=[result.shifts_px.get(ch, (0, 0))[0]],
+            dy_list=[result.shifts_px.get(ch, (0, 0))[1]],
+            dE_list=[result.dE_image],
+            channel=ch, method="simulation",
+        )
+        all_agg.append(agg)
+
+    rows = build_per_channel_table(all_agg)
     export_csv(rows, out / "misregistration.csv")
     print(f"dE_image = {result.dE_image:.4f}")
     print(f"Results saved to {out}/")
